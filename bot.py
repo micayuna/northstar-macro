@@ -55,6 +55,9 @@ def quote(sym):
     return {"open": float(f[3]), "last": float(f[6])}
 
 def order(sym, side, qty):
+    if not (qty > 0) or qty == float("inf"):  # guards 0/negative/NaN/inf (bad quote or equity)
+        print(datetime.now(timezone.utc).isoformat(), "skip order: invalid qty", sym, side, qty, flush=True)
+        return 0, {"code": "invalid_qty"}
     body = {"client_order_id": tag(), "symbol": sym, "asset_class": "stock",
             "side": side, "qty": f"{qty:.4f}", "type": "market", "time_in_force": "gtc"}
     st, resp = call("POST", "/v1/orders", body)
